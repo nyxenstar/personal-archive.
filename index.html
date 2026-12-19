@@ -1,133 +1,3164 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Personal Archive</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#090a0e" id="metaThemeColor">
+  <meta name="description" content="A quiet, permanent personal digital archive preserving thoughts, writings, memories, and photographs.">
+  <meta property="og:title" content="Stefan Aldrich — Personal Archive">
+  <meta property="og:description" content="A living digital legacy of memories, photographs, reflections, and personal writings.">
+  <meta property="og:type" content="website">
+  <title>Stefan Aldrich — Personal Archive</title>
+
+  <!-- Prevent theme flash before first paint -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('archive-theme');
+        var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('metaThemeColor');
+        if (meta) {
+          meta.setAttribute('content', theme === 'light' ? '#f2f1ed' : '#090a0e');
+        }
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
 
   <style>
-    * {
+    /* =====================================================================
+       1. DESIGN TOKENS — DARK LIQUID GLASS (DEFAULT) & LIGHT STONE GLASS
+       ===================================================================== */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, Cambria, "Times New Roman", serif;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+
+      --page-pad: 16px;
+      --container-max: 1040px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-fast: 180ms var(--ease-out);
+      --transition-med: 280ms var(--ease-out);
+      --transition-theme: 260ms ease;
+
+      /* Dark Liquid Glass tokens (default) */
+      --bg-base: #090a0e;
+      --bg-elevated: #111319;
+      --ambient-1: rgba(118, 138, 174, 0.14);
+      --ambient-2: rgba(201, 184, 150, 0.09);
+      --ambient-3: rgba(84, 102, 136, 0.11);
+
+      --text-primary: #f2f3f7;
+      --text-secondary: #adb3c0;
+      --text-tertiary: #8d94a3;
+
+      --glass-bg: rgba(22, 25, 33, 0.62);
+      --glass-bg-hover: rgba(29, 33, 43, 0.74);
+      --glass-bg-chrome: rgba(17, 20, 27, 0.72);
+      --glass-bg-strong: rgba(16, 19, 25, 0.94);
+      --glass-fallback: rgba(19, 22, 29, 0.95);
+
+      --glass-border: rgba(255, 255, 255, 0.10);
+      --glass-border-strong: rgba(255, 255, 255, 0.18);
+      --glass-highlight: rgba(255, 255, 255, 0.16);
+      --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.34);
+      --glass-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.24);
+
+      --accent: #c9b896;
+      --accent-soft: rgba(201, 184, 150, 0.13);
+      --accent-border: rgba(201, 184, 150, 0.28);
+      --accent-text: #dfd0b3;
+      --accent-ink: #17140f;
+
+      --divider: rgba(255, 255, 255, 0.08);
+      --input-bg: rgba(255, 255, 255, 0.05);
+      --pill-bg: rgba(255, 255, 255, 0.06);
+      --pill-active-bg: rgba(255, 255, 255, 0.14);
+      --scrim: rgba(4, 5, 8, 0.76);
+      --focus-ring: rgba(201, 184, 150, 0.75);
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #f2f1ed;
+      --bg-elevated: #e8e6e0;
+      --ambient-1: rgba(164, 178, 204, 0.28);
+      --ambient-2: rgba(214, 194, 156, 0.24);
+      --ambient-3: rgba(178, 186, 199, 0.24);
+
+      --text-primary: #181a1f;
+      --text-secondary: #4c515e;
+      --text-tertiary: #606673;
+
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-bg-hover: rgba(255, 255, 255, 0.84);
+      --glass-bg-chrome: rgba(250, 249, 246, 0.78);
+      --glass-bg-strong: rgba(250, 249, 246, 0.96);
+      --glass-fallback: rgba(250, 249, 246, 0.97);
+
+      --glass-border: rgba(22, 26, 36, 0.09);
+      --glass-border-strong: rgba(22, 26, 36, 0.17);
+      --glass-highlight: rgba(255, 255, 255, 0.92);
+      --glass-shadow: 0 10px 28px rgba(24, 28, 38, 0.07);
+      --glass-shadow-sm: 0 4px 12px rgba(24, 28, 38, 0.05);
+
+      --accent: #78603a;
+      --accent-soft: rgba(120, 96, 58, 0.10);
+      --accent-border: rgba(120, 96, 58, 0.26);
+      --accent-text: #5d4929;
+      --accent-ink: #faf9f6;
+
+      --divider: rgba(22, 26, 36, 0.08);
+      --input-bg: rgba(255, 255, 255, 0.62);
+      --pill-bg: rgba(22, 26, 36, 0.05);
+      --pill-active-bg: rgba(22, 26, 36, 0.11);
+      --scrim: rgba(18, 20, 26, 0.48);
+      --focus-ring: rgba(120, 96, 58, 0.75);
+    }
+
+    /* =====================================================================
+       2. RESET, BASE & AMBIENT GLASS CANVAS
+       ===================================================================== */
+    *, *::before, *::after {
       box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
     }
 
     body {
       margin: 0;
-      padding: 24px;
-      background: #f5eddf;
-      color: #171717;
-      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text-primary);
+      background-color: var(--bg-base);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+      transition: background-color var(--transition-theme), color var(--transition-theme);
     }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 3px solid black;
-      padding: 15px 0;
+    /* Static layered ambient background — GPU light, zero animation loops */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(65% 48% at 14% 8%, var(--ambient-1), transparent 72%),
+        radial-gradient(52% 40% at 88% 20%, var(--ambient-2), transparent 70%),
+        radial-gradient(70% 52% at 50% 94%, var(--ambient-3), transparent 74%);
+      transition: background var(--transition-theme);
     }
 
-    .logo {
-      font-weight: 900;
-      font-size: 20px;
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
     }
 
-    nav a {
-      color: black;
-      margin-left: 12px;
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
       text-decoration: none;
-      font-weight: bold;
+    }
+
+    h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+      margin: 0;
+    }
+
+    ul, ol {
+      padding: 0;
+      list-style: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -64px;
+      left: 16px;
+      z-index: 200;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border-strong);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: top var(--transition-fast);
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    /* Glass material primitive — intentionally kept un-nested for mobile GPU efficiency */
+    .glass-panel {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        var(--glass-shadow);
+      -webkit-backdrop-filter: blur(16px) saturate(145%);
+      backdrop-filter: blur(16px) saturate(145%);
+      transition:
+        background-color var(--transition-theme),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-theme),
+        transform var(--transition-fast);
+    }
+
+    .glass-chrome {
+      background: var(--glass-bg-chrome);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        var(--glass-shadow-sm);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      backdrop-filter: blur(20px) saturate(165%);
+      transition:
+        background-color var(--transition-theme),
+        border-color var(--transition-theme);
+    }
+
+    /* Graceful fallback when backdrop-filter is unsupported */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .glass-panel,
+      .glass-chrome {
+        background: var(--glass-fallback);
+      }
+      .modal-backdrop {
+        background: rgba(5, 6, 9, 0.90);
+      }
+    }
+
+    /* =====================================================================
+       3. LAYOUT & FLOATING NAVIGATION
+       ===================================================================== */
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: var(--page-pad);
     }
 
     main {
-      max-width: 850px;
-      margin: 70px auto;
+      padding-top: 84px;
+      padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
     }
 
-    .hero {
-      background: #f9dc5c;
-      border: 3px solid black;
-      padding: 35px;
-      box-shadow: 8px 8px 0 black;
-    }
-
-    .label {
-      font-weight: bold;
-      letter-spacing: 2px;
-    }
-
-    h1 {
-      font-size: clamp(42px, 10vw, 76px);
-      line-height: 1;
-      margin: 25px 0;
-    }
-
-    .intro {
-      font-size: 18px;
-      line-height: 1.6;
+    section[id] {
+      scroll-margin-top: 82px;
     }
 
     .section {
-      margin-top: 45px;
-      padding: 25px;
-      border: 3px solid black;
-      background: white;
-      box-shadow: 6px 6px 0 black;
+      padding-block: 44px;
     }
 
-    .section h2 {
-      margin-top: 0;
-      font-size: 28px;
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 24px;
     }
 
-    footer {
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.65rem, 4vw, 2.3rem);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    .section-desc {
+      max-width: 60ch;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Top floating pill bar */
+    .top-bar {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: 12px;
+      right: 12px;
+      z-index: 90;
+      max-width: 1016px;
+      margin-inline: auto;
+      height: 54px;
+      padding: 6px 8px 6px 10px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      padding: 4px 8px 4px 2px;
+      border-radius: var(--radius-pill);
+    }
+
+    .brand-monogram {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-family: var(--font-serif);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-text);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Desktop navigation (hidden on mobile in favor of thumb-friendly dock) */
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background: var(--pill-bg);
+    }
+
+    .nav-link.is-active {
+      color: var(--text-primary);
+      background: var(--pill-active-bg);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--pill-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      transition: background-color var(--transition-fast), transform var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Theme toggle icons */
+    html[data-theme="dark"] .icon-moon { display: none; }
+    html[data-theme="dark"] .icon-sun { display: block; }
+    html[data-theme="light"] .icon-sun { display: none; }
+    html[data-theme="light"] .icon-moon { display: block; }
+
+    /* Mobile floating bottom dock */
+    .mobile-dock {
+      position: fixed;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      left: 12px;
+      right: 12px;
+      z-index: 90;
+      max-width: 392px;
+      margin-inline: auto;
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+
+    .dock-link {
+      min-height: 48px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .dock-link svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .dock-link.is-active {
+      color: var(--text-primary);
+      background: var(--pill-active-bg);
+    }
+
+    /* =====================================================================
+       4. HERO SECTION
+       ===================================================================== */
+    .hero {
+      padding-top: 20px;
+      padding-bottom: 36px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-portrait-wrap {
+      width: min(240px, 72vw);
+      margin-inline: auto;
+      padding: 10px;
+      border-radius: var(--radius-lg);
+    }
+
+    .hero-portrait {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 14px;
+      background: var(--bg-elevated);
+    }
+
+    .hero-copy {
       text-align: center;
-      margin-top: 70px;
-      padding: 25px;
-      border-top: 3px solid black;
-      font-weight: bold;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--accent-text);
+      letter-spacing: 0.02em;
+    }
+
+    .hero-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .hero-name {
+      font-family: var(--font-serif);
+      font-size: clamp(2.15rem, 8.2vw, 3.45rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-tagline {
+      font-size: 1rem;
+      color: var(--accent-text);
+      font-weight: 450;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-statement {
+      max-width: 52ch;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+      width: 100%;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 1px solid transparent;
+    }
+
+    .btn-secondary {
+      background: var(--pill-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--glass-border-strong);
+    }
+
+    .hero-stats {
+      margin-top: 28px;
+      padding: 16px 12px;
+      border-radius: var(--radius-md);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px 10px;
+    }
+
+    .stat-item {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-value {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-tertiary);
+    }
+
+    /* =====================================================================
+       5. ABOUT ME SECTION
+       ===================================================================== */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .about-card {
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-kicker {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-text);
+    }
+
+    .about-prose {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.72;
+    }
+
+    .meta-kv-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--divider);
+    }
+
+    .meta-kv {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-kv dt {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-tertiary);
+    }
+
+    .meta-kv dd {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 16px;
+      border-left: 1px solid var(--accent-border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .timeline-year {
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-text);
+      font-weight: 500;
+    }
+
+    .timeline-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .timeline-sub {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .interest-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .interest-tag {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--pill-bg);
+      border: 1px solid var(--glass-border);
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .achievement-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .achievement-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .achievement-item:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .achievement-year {
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--accent-text);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      white-space: nowrap;
+    }
+
+    .achievement-title {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .achievement-note {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      line-height: 1.5;
+    }
+
+    /* =====================================================================
+       6. NOTES / JOURNAL SECTION
+       ===================================================================== */
+    .controls-panel {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .filter-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .filter-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--pill-bg);
+      border: 1px solid var(--glass-border);
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .filter-pill.is-active {
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .search-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-field svg {
+      position: absolute;
+      left: 12px;
+      width: 16px;
+      height: 16px;
+      color: var(--text-tertiary);
+      pointer-events: none;
+    }
+
+    .control-input,
+    .control-select {
+      width: 100%;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      font-size: 16px; /* Prevents automatic zoom on mobile browsers */
+      padding: 8px 12px;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .control-input {
+      padding-left: 38px;
+    }
+
+    .control-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .control-input:focus,
+    .control-select:focus {
+      outline: none;
+      border-color: var(--accent-border);
+    }
+
+    .control-select {
+      appearance: none;
+      padding-right: 34px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238d94a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    .control-select option {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-tertiary);
+      margin-bottom: 14px;
+      padding-inline: 2px;
+    }
+
+    .journal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .journal-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .journal-card:active {
+      transform: scale(0.99);
+      border-color: var(--glass-border-strong);
+      background: var(--glass-bg-hover);
+    }
+
+    .journal-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .category-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--accent-text);
+      letter-spacing: 0.03em;
+    }
+
+    .gap-chip {
+      font-size: 0.72rem;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .journal-thumb-wrap {
+      border-radius: 13px;
+      overflow: hidden;
+      background: var(--bg-elevated);
+      border: 1px solid var(--glass-border);
+    }
+
+    .journal-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .journal-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .journal-card-title {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    /* Full-card valid accessible button trigger via ::after overlay */
+    .entry-trigger {
+      text-align: left;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .entry-trigger::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-lg);
+    }
+
+    .entry-trigger:focus-visible {
+      outline: none;
+    }
+
+    .entry-trigger:focus-visible::after {
+      box-shadow: inset 0 0 0 2px var(--focus-ring);
+    }
+
+    .journal-verse-preview {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+      padding-left: 12px;
+      border-left: 2px solid var(--accent-border);
+      line-height: 1.55;
+    }
+
+    .journal-excerpt {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.62;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .dual-date-box {
+      padding-top: 12px;
+      border-top: 1px solid var(--divider);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      font-size: 0.77rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .date-label {
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.68rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .date-value {
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    .card-read-hint {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      gap: 8px;
+      min-height: 38px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-text);
+      margin-top: 6px;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .card-read-hint svg {
+      width: 14px;
+      height: 14px;
+      transition: transform var(--transition-fast);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       7. PHOTOGRAPHY / GALLERY SECTION
+       ===================================================================== */
+    .gallery-filters {
+      margin-bottom: 18px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: var(--radius-md);
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .photo-frame {
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-elevated);
+    }
+
+    .photo-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      transition: transform 420ms var(--ease-out);
+    }
+
+    .photo-meta {
+      padding: 0 3px 3px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .photo-title-btn {
+      text-align: left;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .photo-title-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-md);
+    }
+
+    .photo-title-btn:focus-visible {
+      outline: none;
+    }
+
+    .photo-title-btn:focus-visible::after {
+      box-shadow: inset 0 0 0 2px var(--focus-ring);
+    }
+
+    .photo-date {
+      font-size: 0.72rem;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hover affordances strictly on devices with fine pointers */
+    @media (hover: hover) {
+      .journal-card:hover {
+        background: var(--glass-bg-hover);
+        border-color: var(--glass-border-strong);
+        transform: translateY(-2px);
+      }
+      .journal-card:hover .card-read-hint {
+        background: var(--pill-active-bg);
+        border-color: var(--accent);
+      }
+      .journal-card:hover .card-read-hint svg {
+        transform: translateX(4px);
+      }
+      .photo-card:hover {
+        background: var(--glass-bg-hover);
+        border-color: var(--glass-border-strong);
+      }
+      .photo-card:hover .photo-thumb {
+        transform: scale(1.03);
+      }
+      .btn-primary:hover {
+        filter: brightness(1.06);
+        transform: translateY(-1px);
+      }
+      .btn-secondary:hover,
+      .icon-btn:hover,
+      .filter-pill:hover {
+        border-color: var(--glass-border-strong);
+        background: var(--pill-active-bg);
+      }
+    }
+
+    /* =====================================================================
+       8. FOOTER & ARCHIVE PRESERVATION
+       ===================================================================== */
+    .site-footer {
+      margin-top: 24px;
+    }
+
+    .footer-panel {
+      border-radius: var(--radius-lg);
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .footer-closing {
+      max-width: 58ch;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-quote {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    .footer-note {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .footer-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid var(--divider);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-links a:hover,
+    .footer-links button:hover {
+      color: var(--text-primary);
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: var(--text-tertiary);
+    }
+
+    /* =====================================================================
+       9. MODALS (JOURNAL READER & PHOTO LIGHTBOX)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--scrim);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 220ms ease, visibility 220ms ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 720px;
+      max-height: calc(100dvh - 24px);
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-lg);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        0 24px 64px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      transform: scale(0.97) translateY(10px);
+      transition: transform 240ms var(--ease-out);
+    }
+
+    .modal-dialog--lightbox {
+      max-width: 880px;
+    }
+
+    .modal-backdrop.is-open .modal-dialog {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--divider);
+      flex-shrink: 0;
+    }
+
+    .modal-toolbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .modal-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      padding: 22px 20px 26px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .reader-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 5vw, 2.05rem);
+      font-weight: 500;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+    }
+
+    .reader-dates {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reader-date-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .reader-date-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+    }
+
+    .reader-date-val {
+      color: var(--text-primary);
+    }
+
+    .reader-figure {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reader-figure img {
+      width: 100%;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--glass-border);
+    }
+
+    .reader-caption {
+      font-size: 0.8rem;
+      color: var(--text-tertiary);
+    }
+
+    .reader-verse {
+      padding: 16px 18px;
+      border-left: 2px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-style: italic;
+      line-height: 1.6;
+      color: var(--text-primary);
+    }
+
+    .reader-verse cite {
+      display: block;
+      margin-top: 8px;
+      font-style: normal;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      color: var(--accent-text);
+    }
+
+    .reader-prose {
+      font-family: var(--font-serif);
+      font-size: 1.06rem;
+      line-height: 1.82;
+      color: var(--text-primary);
+      max-width: 64ch;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--divider);
+      flex-shrink: 0;
+    }
+
+    .modal-nav-btn {
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--pill-bg);
+      border: 1px solid var(--glass-border);
+      font-size: 0.82rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-primary);
+    }
+
+    .modal-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .modal-nav-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .lightbox-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+    }
+
+    html[data-theme="light"] .lightbox-stage {
+      background: rgba(24, 26, 31, 0.06);
+    }
+
+    .lightbox-stage img {
+      width: 100%;
+      max-height: 58dvh;
+      object-fit: contain;
+    }
+
+    .lightbox-details {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lightbox-title {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .lightbox-caption {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .lightbox-meta-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--divider);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+
+    .lightbox-meta-row strong {
+      color: var(--text-tertiary);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 1px;
+    }
+
+    /* Toast feedback */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 12px);
+      z-index: 220;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border-strong);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 500;
+      box-shadow: var(--glass-shadow);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 200ms ease, transform 220ms var(--ease-out);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .noscript-banner {
+      margin: 24px 0;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background: var(--glass-fallback);
+      border: 1px solid var(--glass-border-strong);
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       10. RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (min-width: 600px) {
+      :root {
+        --page-pad: 24px;
+      }
+
+      .hero-stats {
+        grid-template-columns: repeat(4, 1fr);
+        padding: 18px 20px;
+      }
+
+      .meta-kv-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .controls-row {
+        grid-template-columns: 1fr 220px;
+      }
+
+      .reader-dates,
+      .lightbox-meta-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .dual-date-box {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .date-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+      }
+
+      .date-value {
+        text-align: left;
+      }
+    }
+
+    @media (min-width: 768px) {
+      main {
+        padding-top: 102px;
+        padding-bottom: 64px;
+      }
+
+      .section {
+        padding-block: 56px;
+      }
+
+      .top-bar {
+        top: 16px;
+        padding: 6px 8px 6px 12px;
+      }
+
+      .desktop-nav {
+        display: flex;
+      }
+
+      .mobile-dock {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 32px;
+        padding-bottom: 48px;
+      }
+
+      .hero-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(250px, 310px);
+        gap: 48px;
+      }
+
+      .hero-copy {
+        order: 1;
+        text-align: left;
+        align-items: flex-start;
+      }
+
+      .hero-portrait-wrap {
+        order: 2;
+        width: 100%;
+        margin: 0;
+      }
+
+      .hero-actions {
+        justify-content: flex-start;
+      }
+
+      .about-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      .about-card--wide {
+        grid-column: 1 / -1;
+      }
+
+      .journal-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      .journal-card--featured {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: center;
+      }
+
+      .journal-card--featured .journal-thumb {
+        aspect-ratio: 16 / 10;
+      }
+
+      .gallery-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+
+      .photo-card {
+        padding: 9px;
+      }
+
+      .footer-grid {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .footer-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+
+      .toast {
+        bottom: 24px;
+      }
+    }
+
+    /* =====================================================================
+       11. REDUCED MOTION PREFERENCE
+       ===================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
-
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="ambient-canvas" aria-hidden="true"></div>
 
-  <header>
-    <div class="logo">PERSONAL ARCHIVE.</div>
-    <nav>
-      <a href="#about">ABOUT</a>
-      <a href="#notes">NOTES</a>
+  <!-- Floating Top Glass Navigation Bar -->
+  <header class="top-bar glass-chrome" role="banner">
+    <a class="brand-link" href="#home" aria-label="Return to top of archive">
+      <span class="brand-monogram" id="brandMonogram" aria-hidden="true">SA</span>
+      <span class="brand-name" id="brandName">Stefan Aldrich</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <a class="nav-link is-active" href="#home" data-nav-link="home">Home</a>
+      <a class="nav-link" href="#about" data-nav-link="about">About</a>
+      <a class="nav-link" href="#journal" data-nav-link="journal">Journal</a>
+      <a class="nav-link" href="#gallery" data-nav-link="gallery">Gallery</a>
     </nav>
+
+    <button
+      type="button"
+      class="icon-btn"
+      id="themeToggle"
+      aria-label="Switch to light mode"
+      aria-pressed="false"
+      title="Toggle color theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="label">A PERSONAL ARCHIVE</div>
-      <h1>Hello,<br>I'm Someone.</h1>
-      <p class="intro">
-        A person. A story. A life.
-        This is a little place where my memories,
-        thoughts, and stories live.
-      </p>
+  <main id="main-content">
+    <noscript>
+      <div class="container">
+        <div class="noscript-banner">
+          This personal archive uses lightweight JavaScript to render entries, dates, and photo galleries from its structured archival record. Please enable JavaScript to browse the full collection.
+        </div>
+      </div>
+    </noscript>
+
+    <!-- A. HOME / HERO -->
+    <section id="home" class="hero" aria-labelledby="heroName">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-portrait-wrap glass-panel">
+            <img
+              id="heroPortrait"
+              class="hero-portrait"
+              src=""
+              alt="Portrait placeholder for Stefan Aldrich"
+              width="480"
+              height="600"
+              decoding="async">
+          </div>
+
+          <div class="hero-copy">
+            <span class="hero-badge">
+              <span class="hero-badge-dot" aria-hidden="true"></span>
+              <span id="heroEdition">Living Archive · Est. 2026</span>
+            </span>
+
+            <h1 class="hero-name" id="heroName">Stefan Aldrich</h1>
+            <p class="hero-tagline" id="heroTagline">Notes, photographs, and quiet records of a life in progress.</p>
+            <p class="hero-statement" id="heroStatement">
+              A permanent personal space built to outlast fast timelines—holding the thoughts I wrote down, the scenes I wanted to remember, the verses that steadied me, and the small moments worth leaving behind for friends, family, and anyone who stops by years from now.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#journal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                Read Journal
+              </a>
+              <a class="btn btn-secondary" href="#gallery">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <path d="m21 15-5-5L5 21"></path>
+                </svg>
+                View Gallery
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-stats glass-panel" id="archiveStats" aria-label="Archive summary metrics">
+          <!-- Populated from ARCHIVE_DATA -->
+        </div>
+      </div>
     </section>
 
-    <section class="section" id="about">
-      <h2>ABOUT ME.</h2>
-      <p>
-        Every person has a story worth remembering.
-        This is where mine begins.
-      </p>
+    <!-- B. ABOUT ME -->
+    <section id="about" class="section" aria-labelledby="aboutHeading">
+      <div class="container">
+        <header class="section-header">
+          <span class="eyebrow">Biography &amp; Record</span>
+          <h2 class="section-title" id="aboutHeading">About Me</h2>
+          <p class="section-desc">
+            A growing record of personal background, experiences, and things worth remembering.
+          </p>
+        </header>
+
+        <div class="about-grid" id="aboutContent">
+          <!-- Populated from ARCHIVE_DATA -->
+        </div>
+      </div>
     </section>
 
-    <section class="section" id="notes">
-      <h2>LATEST NOTES.</h2>
-      <p>Thoughts, memories, and words worth keeping.</p>
+    <!-- C. NOTES / JOURNAL -->
+    <section id="journal" class="section" aria-labelledby="journalHeading">
+      <div class="container">
+        <header class="section-header">
+          <span class="eyebrow">Written Archive</span>
+          <h2 class="section-title" id="journalHeading">Notes &amp; Journal</h2>
+          <p class="section-desc">
+            Reflections, scripture notes, short expressions, and longer stories. Every entry preserves both its original written date and the date it was published here.
+          </p>
+        </header>
+
+        <div class="controls-panel glass-panel" role="region" aria-label="Filter and sort journal entries">
+          <div class="filter-scroll" id="journalFilters" role="tablist" aria-label="Journal categories">
+            <!-- Populated from JS -->
+          </div>
+
+          <div class="controls-row">
+            <label class="search-field">
+              <span class="sr-only">Search journal entries</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+              </svg>
+              <input
+                type="search"
+                id="journalSearch"
+                class="control-input"
+                placeholder="Search title, text, year, or verse…"
+                autocomplete="off">
+            </label>
+
+            <label>
+              <span class="sr-only">Sort journal entries</span>
+              <select id="journalSort" class="control-select">
+                <option value="written-desc">Newest written</option>
+                <option value="written-asc">Oldest written</option>
+                <option value="published-desc">Recently published</option>
+                <option value="published-asc">Earliest published</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="results-meta" aria-live="polite" id="journalResultsMeta"></div>
+        <div class="journal-grid" id="journalGrid">
+          <!-- Populated from ARCHIVE_DATA -->
+        </div>
+      </div>
+    </section>
+
+    <!-- D. PHOTOGRAPHY / GALLERY -->
+    <section id="gallery" class="section" aria-labelledby="galleryHeading">
+      <div class="container">
+        <header class="section-header">
+          <span class="eyebrow">Visual Memory</span>
+          <h2 class="section-title" id="galleryHeading">Photography &amp; Gallery</h2>
+          <p class="section-desc">
+            Photographs and visual memories will appear here as they are added.
+          </p>
+        </header>
+
+        <div class="gallery-filters">
+          <div class="filter-scroll" id="galleryFilters" role="tablist" aria-label="Gallery albums">
+            <!-- Populated from JS -->
+          </div>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid">
+          <!-- Populated from ARCHIVE_DATA -->
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer>
-    A PIECE OF A LIFE, PRESERVED.
+  <!-- E. FOOTER -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-panel glass-panel">
+        <div class="footer-closing">
+          <p class="footer-quote" id="footerQuote">
+            “If you find this page long after I last updated it, thank you for sitting here for a little while.”
+          </p>
+          <p class="footer-note" id="footerClosing">
+            This archive is kept simple on purpose—plain HTML, CSS, and thoughtful records—so it remains accessible, readable, and easy for loved ones to preserve.
+          </p>
+        </div>
+
+        <div class="footer-grid">
+          <nav class="footer-links" aria-label="Footer navigation">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#journal">Journal</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#home">Back to top ↑</a>
+          </nav>
+
+          <div class="footer-actions">
+            <button type="button" class="btn btn-secondary" id="exportBackupBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Export Backup (JSON)
+            </button>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p id="footerCopyright">© 2021–2026 Stefan Aldrich. All personal writings and photographs reserved.</p>
+          <p id="footerSchemaInfo">Archive Schema v1.0 · Static Edition · Built for Longevity</p>
+        </div>
+      </div>
+    </div>
   </footer>
 
+  <!-- Mobile Floating Bottom Dock -->
+  <nav class="mobile-dock glass-chrome" aria-label="Mobile navigation">
+    <a class="dock-link is-active" href="#home" data-nav-link="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"></path>
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+      </svg>
+      <span>Home</span>
+    </a>
+    <a class="dock-link" href="#about" data-nav-link="about">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"></circle>
+        <path d="M4 20a8 8 0 0 1 16 0"></path>
+      </svg>
+      <span>About</span>
+    </a>
+    <a class="dock-link" href="#journal" data-nav-link="journal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      </svg>
+      <span>Journal</span>
+    </a>
+    <a class="dock-link" href="#gallery" data-nav-link="gallery">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+        <path d="m21 15-5-5L5 21"></path>
+      </svg>
+      <span>Gallery</span>
+    </a>
+  </nav>
+
+  <!-- JOURNAL READING MODAL -->
+  <div class="modal-backdrop" id="journalModal" role="dialog" aria-modal="true" aria-labelledby="journalModalTitle" hidden>
+    <div class="modal-dialog">
+      <div class="modal-toolbar">
+        <div class="modal-toolbar-meta">
+          <span class="category-chip" id="journalModalCategory">Category</span>
+        </div>
+        <div class="modal-toolbar-actions">
+          <button type="button" class="icon-btn" id="copyEntryLinkBtn" aria-label="Copy link to this entry" title="Copy direct link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="closeJournalModal" aria-label="Close journal entry">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="journalModalBody">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="modal-footer-nav">
+        <button type="button" class="modal-nav-btn" id="prevEntryBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+          Previous
+        </button>
+        <span class="gap-chip" id="journalModalCounter">1 / 6</span>
+        <button type="button" class="modal-nav-btn" id="nextEntryBtn">
+          Next
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTO LIGHTBOX MODAL -->
+  <div class="modal-backdrop" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle" hidden>
+    <div class="modal-dialog modal-dialog--lightbox">
+      <div class="modal-toolbar">
+        <div class="modal-toolbar-meta">
+          <span class="category-chip" id="photoModalAlbum">Album</span>
+        </div>
+        <div class="modal-toolbar-actions">
+          <button type="button" class="icon-btn" id="closePhotoModal" aria-label="Close photograph viewer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="photoModalBody">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="modal-footer-nav">
+        <button type="button" class="modal-nav-btn" id="prevPhotoBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+          Previous
+        </button>
+        <span class="gap-chip" id="photoModalCounter">1 / 6</span>
+        <button type="button" class="modal-nav-btn" id="nextPhotoBtn">
+          Next
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================================================================
+         1. ARCHIVE DATA MODEL (SINGLE SOURCE OF TRUTH)
+         -------------------------------------------------------------------
+         FUTURE ADMIN DASHBOARD ARCHITECTURE NOTE:
+         Do NOT place authentication passwords in this client-side file.
+         When you add an admin dashboard later, move ARCHIVE_DATA to a real
+         backend (e.g., authenticated serverless API + database or GitHub
+         Contents API behind OAuth), keeping this exact JSON schema:
+           - createdDate / createdTime  : original historical event time
+           - publishedDate / publishedTime : time added to this archive
+           - visibility : "public" | "private" | "legacy"
+         Only the ArchiveService adapter below needs to change.
+         =================================================================== */
+      const ARCHIVE_DATA = {
+        schemaVersion: '1.0.0',
+        lastUpdated: '2026-12-19',
+        repository: 'nyxenstar/personal-archive',
+
+        profile: {
+          fullName: 'Stefan Aldrich',
+          monogram: 'SA',
+          editionLabel: 'Living Archive · Est. 2026',
+          tagline: 'A place to keep memories.',
+          statement: 'Nyaman kayooq Stefan Aldrich, ditih anyaan kayooq nyimpan kenangan. Jajaaq keh mentih, yaq beharap lebi wkwkw.',
+          portrait: {
+            src: 'art:portrait',
+            alt: 'Abstract decorative portrait illustration, not a photograph'
+          },
+          footerQuote: '“If you find this page long after I last updated it, thank you for sitting here for a little while.”',
+          footerNote: 'A personal archive of writings, photographs, and memories. Some parts of this archive are still being prepared.',
+          copyrightHolder: 'Stefan Aldrich'
+        },
+
+        about: {
+          biography: [],
+          background: [],
+          education: [],
+          experiences: [],
+          interests: [],
+          achievements: []
+        },
+
+        journal: [
+          {
+            id: 'untuk-kalian-suatu-hari-nanti',
+            title: 'Untuk Kalian, Suatu Hari Nanti',
+            category: 'Personal',
+            createdDate: '2026-12-19',
+            createdTime: '17:20',
+            publishedDate: '',
+            publishedTime: '',
+            timezone: 'WITA (UTC+8)',
+            visibility: 'public',
+            content: [
+              'Apabila kapm kiteq tih, kayooq nakiq maaf sebesar-besar ke. karena mungkin ada hal-hal yang belum terselesaikan semasa hidup, sesuatu yang belum sempat ku ucapkan ke kalian semua. Itu keterbatasanku semasa hidup, aku tidak menuntut kalian memaafkan. Terima kasih.'
+            ]
+          }
+        ],
+
+        gallery: []
+      };
+
+      /* ===================================================================
+         2. SELF-CONTAINED ARTWORK RESOLVER (ZERO BROKEN IMAGES)
+         -------------------------------------------------------------------
+         Maps "art:*" placeholder keys to crisp inline SVG data URIs.
+         Real URLs or relative GitHub paths (e.g. "images/photo.jpg") pass
+         straight through untouched.
+         =================================================================== */
+      const ART_CACHE = Object.create(null);
+
+      function buildArtSvg(kind) {
+        const defs = {
+          portrait: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600">
+            <defs>
+              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1b202b"/>
+                <stop offset="55%" stop-color="#13161e"/>
+                <stop offset="100%" stop-color="#0d0f14"/>
+              </linearGradient>
+              <radialGradient id="glow" cx="68%" cy="24%" r="60%">
+                <stop offset="0%" stop-color="#c9b896" stop-opacity="0.30"/>
+                <stop offset="55%" stop-color="#8b99b5" stop-opacity="0.08"/>
+                <stop offset="100%" stop-color="#0d0f14" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="sil" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2c313d"/>
+                <stop offset="100%" stop-color="#12141a"/>
+              </linearGradient>
+            </defs>
+            <rect width="480" height="600" fill="url(#bg)"/>
+            <rect width="480" height="600" fill="url(#glow)"/>
+            <path d="M295 0 L480 0 L480 390 L180 600 L65 600 Z" fill="#c9b896" fill-opacity="0.045"/>
+            <circle cx="240" cy="235" r="78" fill="url(#sil)" stroke="#dfd0b3" stroke-opacity="0.16" stroke-width="1"/>
+            <path d="M78 600 C92 430 160 356 240 356 C320 356 388 430 402 600 Z" fill="url(#sil)" stroke="#dfd0b3" stroke-opacity="0.14" stroke-width="1"/>
+            <circle cx="240" cy="235" r="132" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>
+            <rect x="26" y="26" width="428" height="548" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+          </svg>`,
+
+          dusk: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f1522"/>
+                <stop offset="46%" stop-color="#232c3d"/>
+                <stop offset="68%" stop-color="#5d5250"/>
+                <stop offset="76%" stop-color="#b99c7c"/>
+                <stop offset="100%" stop-color="#11151f"/>
+              </linearGradient>
+              <radialGradient id="sun" cx="62%" cy="68%" r="36%">
+                <stop offset="0%" stop-color="#f0dcc0" stop-opacity="0.72"/>
+                <stop offset="45%" stop-color="#c9a780" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#11151f" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="800" height="500" fill="url(#sky)"/>
+            <rect width="800" height="500" fill="url(#sun)"/>
+            <path d="M0 330 Q140 288 270 315 T540 302 T800 322 L800 385 L0 385 Z" fill="#1b212e"/>
+            <path d="M0 352 Q210 324 390 344 T800 336 L800 500 L0 500 Z" fill="#10141c"/>
+            <rect x="0" y="366" width="800" height="134" fill="#0d1118" fill-opacity="0.7"/>
+            <g fill="#e5cba5" fill-opacity="0.22">
+              <rect x="440" y="378" width="110" height="2" rx="1"/>
+              <rect x="462" y="392" width="76" height="2" rx="1" opacity="0.7"/>
+              <rect x="478" y="408" width="52" height="1.5" rx="1" opacity="0.5"/>
+              <rect x="488" y="426" width="32" height="1.5" rx="1" opacity="0.35"/>
+            </g>
+            <circle cx="640" cy="112" r="2.2" fill="#f3ebd8" fill-opacity="0.65"/>
+            <circle cx="195" cy="86" r="1.5" fill="#f3ebd8" fill-opacity="0.45"/>
+            <circle cx="330" cy="128" r="1.2" fill="#f3ebd8" fill-opacity="0.4"/>
+          </svg>`,
+
+          rain: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+            <defs>
+              <linearGradient id="rb" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#111622"/>
+                <stop offset="55%" stop-color="#1d2433"/>
+                <stop offset="100%" stop-color="#10131a"/>
+              </linearGradient>
+              <radialGradient id="b1" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#e3c08f" stop-opacity="0.52"/>
+                <stop offset="100%" stop-color="#e3c08f" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="b2" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#8da8cf" stop-opacity="0.36"/>
+                <stop offset="100%" stop-color="#8da8cf" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="800" height="500" fill="url(#rb)"/>
+            <circle cx="210" cy="270" r="110" fill="url(#b1)"/>
+            <circle cx="545" cy="220" r="95" fill="url(#b2)"/>
+            <circle cx="615" cy="310" r="78" fill="url(#b1)"/>
+            <circle cx="370" cy="340" r="65" fill="url(#b2)"/>
+            <g stroke="#d8e0ef" stroke-opacity="0.16" stroke-linecap="round">
+              <line x1="90" y1="0" x2="72" y2="195" stroke-width="1.2"/>
+              <line x1="168" y1="40" x2="146" y2="290" stroke-width="1"/>
+              <line x1="255" y1="0" x2="232" y2="245" stroke-width="1.5"/>
+              <line x1="340" y1="90" x2="318" y2="410" stroke-width="1"/>
+              <line x1="438" y1="15" x2="412" y2="335" stroke-width="1.4"/>
+              <line x1="518" y1="120" x2="496" y2="465" stroke-width="1"/>
+              <line x1="608" y1="0" x2="584" y2="290" stroke-width="1.5"/>
+              <line x1="695" y1="70" x2="672" y2="380" stroke-width="1.1"/>
+              <line x1="742" y1="180" x2="728" y2="490" stroke-width="1"/>
+            </g>
+            <g fill="#e4eaf5" fill-opacity="0.22">
+              <ellipse cx="152" cy="145" rx="2.5" ry="4"/>
+              <ellipse cx="242" cy="202" rx="3" ry="5"/>
+              <ellipse cx="426" cy="176" rx="2.2" ry="3.6"/>
+              <ellipse cx="595" cy="138" rx="3.2" ry="5.2"/>
+              <ellipse cx="680" cy="252" rx="2.4" ry="4.2"/>
+              <ellipse cx="326" cy="312" rx="2.5" ry="4"/>
+            </g>
+          </svg>`,
+
+          window: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+            <defs>
+              <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2b2c32"/>
+                <stop offset="60%" stop-color="#1b1d23"/>
+                <stop offset="100%" stop-color="#121419"/>
+              </linearGradient>
+              <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ead7b8" stop-opacity="0.46"/>
+                <stop offset="60%" stop-color="#cbb490" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#121419" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="500" fill="url(#wall)"/>
+            <polygon points="110,70 390,118 650,430 280,455" fill="url(#beam)"/>
+            <line x1="250" y1="94" x2="465" y2="442" stroke="#1b1d23" stroke-width="14" stroke-opacity="0.55"/>
+            <line x1="175" y1="210" x2="545" y2="275" stroke="#1b1d23" stroke-width="12" stroke-opacity="0.5"/>
+            <rect x="0" y="458" width="800" height="42" fill="#0f1116"/>
+            <line x1="0" y1="458" x2="800" y2="458" stroke="#ffffff" stroke-opacity="0.06"/>
+          </svg>`,
+
+          coast: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+            <defs>
+              <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1d2531"/>
+                <stop offset="48%" stop-color="#3c4654"/>
+                <stop offset="62%" stop-color="#69717c"/>
+                <stop offset="68%" stop-color="#2c3542"/>
+                <stop offset="100%" stop-color="#11161e"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="500" fill="url(#mist)"/>
+            <path d="M0 296 Q200 278 400 294 T800 286 L800 326 L0 326 Z" fill="#9ea6b2" fill-opacity="0.16"/>
+            <path d="M0 324 L800 324 L800 500 L0 500 Z" fill="#18202b" fill-opacity="0.88"/>
+            <g stroke="#b9c2cf" stroke-opacity="0.14" stroke-linecap="round">
+              <line x1="90" y1="360" x2="290" y2="360" stroke-width="1.5"/>
+              <line x1="420" y1="382" x2="680" y2="382" stroke-width="1.5"/>
+              <line x1="210" y1="414" x2="510" y2="414" stroke-width="1.5"/>
+              <line x1="60" y1="446" x2="340" y2="446" stroke-width="1"/>
+            </g>
+            <path d="M0 250 Q260 226 520 252 T800 238 L800 290 L0 290 Z" fill="#d0d7e2" fill-opacity="0.06"/>
+          </svg>`,
+
+          pages: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+            <defs>
+              <linearGradient id="desk" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1b1c22"/>
+                <stop offset="100%" stop-color="#0d0e12"/>
+              </linearGradient>
+              <radialGradient id="lamp" cx="56%" cy="38%" r="48%">
+                <stop offset="0%" stop-color="#e5c897" stop-opacity="0.34"/>
+                <stop offset="55%" stop-color="#a88b61" stop-opacity="0.10"/>
+                <stop offset="100%" stop-color="#0d0e12" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="800" height="500" fill="url(#desk)"/>
+            <rect width="800" height="500" fill="url(#lamp)"/>
+            <g transform="translate(195 162) rotate(-6)">
+              <rect x="0" y="0" width="210" height="250" rx="6" fill="#23262f" stroke="#d9c6a3" stroke-opacity="0.22"/>
+              <rect x="210" y="0" width="210" height="250" rx="6" fill="#2a2d36" stroke="#d9c6a3" stroke-opacity="0.28"/>
+              <line x1="210" y1="0" x2="210" y2="250" stroke="#0d0e12" stroke-width="4" stroke-opacity="0.6"/>
+              <g stroke="#e6d6ba" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round">
+                <line x1="28" y1="46" x2="178" y2="46"/>
+                <line x1="28" y1="74" x2="164" y2="74"/>
+                <line x1="28" y1="102" x2="182" y2="102"/>
+                <line x1="28" y1="130" x2="140" y2="130"/>
+                <line x1="238" y1="46" x2="392" y2="46"/>
+                <line x1="238" y1="74" x2="370" y2="74"/>
+                <line x1="238" y1="102" x2="386" y2="102"/>
+                <line x1="238" y1="130" x2="362" y2="130"/>
+                <line x1="238" y1="158" x2="320" y2="158"/>
+              </g>
+            </g>
+            <circle cx="520" cy="118" r="3" fill="#f0d9b2" fill-opacity="0.65"/>
+          </svg>`,
+
+          botanical: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+            <defs>
+              <linearGradient id="bgb" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#171d1d"/>
+                <stop offset="58%" stop-color="#111619"/>
+                <stop offset="100%" stop-color="#0b0e12"/>
+              </linearGradient>
+              <radialGradient id="sl" cx="30%" cy="22%" r="65%">
+                <stop offset="0%" stop-color="#c3ced6" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#0b0e12" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="800" height="500" fill="url(#bgb)"/>
+            <rect width="800" height="500" fill="url(#sl)"/>
+            <path d="M415 520 Q395 320 430 130" fill="none" stroke="#9eaeb0" stroke-opacity="0.34" stroke-width="2.5"/>
+            <g fill="#7d8f8b" fill-opacity="0.22" stroke="#cedad7" stroke-opacity="0.22" stroke-width="1">
+              <path d="M412 365 C330 340 278 275 292 215 C352 225 402 285 412 365 Z"/>
+              <path d="M418 295 C495 270 545 205 535 148 C472 158 426 216 418 295 Z"/>
+              <path d="M425 225 C365 185 335 128 355 78 C402 98 426 155 425 225 Z"/>
+              <path d="M430 140 C465 98 462 48 434 24 C406 52 404 102 430 140 Z"/>
+            </g>
+          </svg>`
+        };
+        return defs[kind] || defs.dusk;
+      }
+
+      function resolveImageSrc(rawSrc) {
+        if (!rawSrc) return '';
+        if (!rawSrc.startsWith('art:')) return rawSrc;
+        const key = rawSrc.slice(4);
+        if (!ART_CACHE[key]) {
+          ART_CACHE[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildArtSvg(key));
+        }
+        return ART_CACHE[key];
+      }
+
+      /* ===================================================================
+         3. SERVICE ADAPTER LAYER (READY FOR FUTURE BACKEND / CMS)
+         =================================================================== */
+      const ArchiveService = {
+        loadArchive() {
+          // Future swap point: return fetch('/api/archive').then(r => r.json());
+          return ARCHIVE_DATA;
+        },
+        getEntries(data) {
+          return (data.journal || []).filter((e) => e.visibility !== 'private');
+        },
+        getPhotos(data) {
+          return data.gallery || [];
+        },
+        exportJSON(data) {
+          const payload = {
+            exportedAt: new Date().toISOString(),
+            ...data
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          const stamp = new Date().toISOString().slice(0, 10);
+          link.href = url;
+          link.download = `personal-archive-backup-${stamp}.json`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+      };
+
+      /* ===================================================================
+         4. DATE, TEXT & UTILITY HELPERS (TIMEZONE-SAFE)
+         =================================================================== */
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const MONTHS_LONG = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function parseIsoDate(isoDate) {
+        if (!isoDate || typeof isoDate !== 'string') return null;
+        const parts = isoDate.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+        return { y: parts[0], m: parts[1], d: parts[2] };
+      }
+
+      function formatDate(isoDate, style) {
+        const p = parseIsoDate(isoDate);
+        if (!p) return isoDate || '';
+        const month = style === 'long' ? MONTHS_LONG[p.m - 1] : MONTHS_SHORT[p.m - 1];
+        return `${p.d} ${month} ${p.y}`;
+      }
+
+      function formatDateTime(isoDate, isoTime, style) {
+        const datePart = formatDate(isoDate, style);
+        return isoTime ? `${datePart}, ${isoTime}` : datePart;
+      }
+
+      function toIsoDateTime(isoDate, isoTime) {
+        return `${isoDate || '1970-01-01'}T${isoTime || '00:00'}`;
+      }
+
+      function formatDateGap(createdDate, publishedDate) {
+        const c = parseIsoDate(createdDate);
+        const p = parseIsoDate(publishedDate);
+        if (!c || !p) return '';
+        const diffDays = Math.round(
+          (Date.UTC(p.y, p.m - 1, p.d) - Date.UTC(c.y, c.m - 1, c.d)) / 86400000
+        );
+        if (diffDays <= 0) return 'Archived same day';
+        if (diffDays >= 365) {
+          const yrs = Math.round(diffDays / 365.25);
+          return `Archived ${yrs} ${yrs === 1 ? 'yr' : 'yrs'} later`;
+        }
+        if (diffDays >= 30) {
+          const mos = Math.round(diffDays / 30.4);
+          return `Archived ${mos} ${mos === 1 ? 'mo' : 'mos'} later`;
+        }
+        return `Archived ${diffDays} ${diffDays === 1 ? 'day' : 'days'} later`;
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('is-visible');
+        }, 2600);
+      }
+
+      /* ===================================================================
+         5. THEME CONTROLLER (PERSISTED IN localStorage)
+         =================================================================== */
+      const ThemeController = {
+        storageKey: 'archive-theme',
+        init() {
+          this.btn = document.getElementById('themeToggle');
+          this.meta = document.getElementById('metaThemeColor');
+          this.apply(document.documentElement.getAttribute('data-theme') || 'dark', false);
+          this.btn.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+            const next = current === 'dark' ? 'light' : 'dark';
+            this.apply(next, true);
+          });
+        },
+        apply(theme, persist) {
+          document.documentElement.setAttribute('data-theme', theme);
+          const isLight = theme === 'light';
+          this.btn.setAttribute('aria-pressed', String(isLight));
+          this.btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+          if (this.meta) {
+            this.meta.setAttribute('content', isLight ? '#f2f1ed' : '#090a0e');
+          }
+          if (persist) {
+            try {
+              localStorage.setItem(this.storageKey, theme);
+            } catch (e) {
+              // Ignore storage quota or private-mode restriction errors
+            }
+          }
+        }
+      };
+
+      /* ===================================================================
+         6. APPLICATION STATE & RENDERING
+         =================================================================== */
+      const data = ArchiveService.loadArchive();
+      const allEntries = ArchiveService.getEntries(data);
+      const allPhotos = ArchiveService.getPhotos(data);
+
+      const state = {
+        journalCategory: 'All',
+        journalSearch: '',
+        journalSort: 'written-desc',
+        filteredEntries: [],
+        activeEntryIndex: -1,
+        galleryAlbum: 'All',
+        filteredPhotos: [],
+        activePhotoIndex: -1,
+        lastFocusedEl: null
+      };
+
+      function renderProfileAndStats() {
+        const p = data.profile;
+        document.getElementById('brandMonogram').textContent = p.monogram;
+        document.getElementById('brandName').textContent = p.fullName;
+        document.getElementById('heroEdition').textContent = p.editionLabel;
+        document.getElementById('heroName').textContent = p.fullName;
+        document.getElementById('heroTagline').textContent = p.tagline;
+        document.getElementById('heroStatement').textContent = p.statement;
+
+        const portraitEl = document.getElementById('heroPortrait');
+        portraitEl.src = resolveImageSrc(p.portrait.src);
+        portraitEl.alt = p.portrait.alt;
+        portraitEl.onerror = function () {
+          this.onerror = null;
+          this.src = resolveImageSrc('art:portrait');
+        };
+
+        document.getElementById('footerQuote').textContent = p.footerQuote;
+        document.getElementById('footerClosing').textContent = p.footerNote;
+
+        const years = [
+          ...allEntries.map((e) => parseIsoDate(e.createdDate)?.y),
+          ...allPhotos.map((ph) => parseIsoDate(ph.createdDate)?.y)
+        ].filter(Boolean);
+        const earliestYear = years.length ? Math.min(...years) : new Date().getFullYear();
+        const latestYear = parseIsoDate(data.lastUpdated)?.y || new Date().getFullYear();
+        const span = earliestYear === latestYear ? `${latestYear}` : `${earliestYear}–${latestYear}`;
+
+        document.getElementById('footerCopyright').textContent =
+          `© ${span} ${p.copyrightHolder}. All personal writings and photographs reserved.`;
+        document.getElementById('footerSchemaInfo').textContent =
+          `Archive Schema v${data.schemaVersion} · Static Edition · Updated ${formatDate(data.lastUpdated)}`;
+
+        document.getElementById('archiveStats').innerHTML = `
+          <div class="stat-item">
+            <span class="stat-value">${allEntries.length}</span>
+            <span class="stat-label">Entries</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">${allPhotos.length}</span>
+            <span class="stat-label">Photographs</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">${earliestYear}</span>
+            <span class="stat-label">Earliest Note</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">${escapeHtml(formatDate(data.lastUpdated))}</span>
+            <span class="stat-label">Last Updated</span>
+          </div>
+        `;
+      }
+
+      function renderAbout() {
+        const a = data.about;
+        const container = document.getElementById('aboutContent');
+        const cards = [];
+
+        if (a.biography.length || a.background.length) {
+          cards.push(`
+            <article class="about-card about-card--wide glass-panel">
+              <span class="card-kicker">Biography &amp; Personal Background</span>
+              <div class="about-prose">${a.biography.map((para) => `<p>${escapeHtml(para)}</p>`).join('')}</div>
+              ${a.background.length ? `<dl class="meta-kv-grid">${a.background.map((item) => `<div class="meta-kv"><dt>${escapeHtml(item.label)}</dt><dd>${escapeHtml(item.value)}</dd></div>`).join('')}</dl>` : ''}
+            </article>`);
+        }
+        if (a.education.length) cards.push(`<article class="about-card glass-panel"><span class="card-kicker">Education</span><div class="timeline">${a.education.map((item) => `<div class="timeline-item"><span class="timeline-year">${escapeHtml(item.period)}</span><h3 class="timeline-title">${escapeHtml(item.title)}</h3><p class="timeline-sub">${escapeHtml(item.note)}</p></div>`).join('')}</div></article>`);
+        if (a.experiences.length) cards.push(`<article class="about-card glass-panel"><span class="card-kicker">Life Experiences</span><div class="timeline">${a.experiences.map((item) => `<div class="timeline-item"><span class="timeline-year">${escapeHtml(item.period)}</span><h3 class="timeline-title">${escapeHtml(item.title)}</h3><p class="timeline-sub">${escapeHtml(item.note)}</p></div>`).join('')}</div></article>`);
+        if (a.interests.length) cards.push(`<article class="about-card glass-panel"><span class="card-kicker">Interests &amp; Hobbies</span><ul class="interest-list">${a.interests.map((tag) => `<li class="interest-tag">${escapeHtml(tag)}</li>`).join('')}</ul></article>`);
+        if (a.achievements.length) cards.push(`<article class="about-card glass-panel"><span class="card-kicker">Personal Achievements</span><ul class="achievement-list">${a.achievements.map((item) => `<li class="achievement-item"><span class="achievement-year">${escapeHtml(item.year)}</span><div><p class="achievement-title">${escapeHtml(item.title)}</p><p class="achievement-note">${escapeHtml(item.note)}</p></div></li>`).join('')}</ul></article>`);
+
+        container.innerHTML = cards.length ? cards.join('') : '<article class="about-card glass-panel about-card--wide"><p class="about-prose">Biography and personal details will be added here over time.</p></article>';
+      }
+
+      /* -------------------------------------------------------------------
+         JOURNAL FILTERS, SORT & RENDER
+         ------------------------------------------------------------------- */
+      function renderJournalFilters() {
+        const categories = ['All', ...new Set(allEntries.map((e) => e.category).filter(Boolean))];
+        const bar = document.getElementById('journalFilters');
+        bar.innerHTML = categories.map((cat) => `
+          <button
+            type="button"
+            role="tab"
+            class="filter-pill ${state.journalCategory === cat ? 'is-active' : ''}"
+            aria-selected="${state.journalCategory === cat}"
+            data-journal-cat="${escapeHtml(cat)}">
+            ${escapeHtml(cat)}
+          </button>
+        `).join('');
+
+        bar.querySelectorAll('[data-journal-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.journalCategory = btn.dataset.journalCat;
+            renderJournalFilters();
+            renderJournal();
+          });
+        });
+      }
+
+      function computeFilteredEntries() {
+        const query = state.journalSearch.trim().toLowerCase();
+        const filtered = allEntries.filter((entry) => {
+          if (state.journalCategory !== 'All' && entry.category !== state.journalCategory) {
+            return false;
+          }
+          if (!query) return true;
+          const haystack = [
+            entry.title,
+            entry.category,
+            entry.location || '',
+            entry.createdDate,
+            entry.publishedDate,
+            entry.verse ? `${entry.verse.text} ${entry.verse.reference}` : '',
+            (entry.content || []).join(' ')
+          ].join(' ').toLowerCase();
+          return haystack.includes(query);
+        });
+
+        filtered.sort((a, b) => {
+          switch (state.journalSort) {
+            case 'written-asc':
+              return toIsoDateTime(a.createdDate, a.createdTime).localeCompare(toIsoDateTime(b.createdDate, b.createdTime));
+            case 'published-desc':
+              return toIsoDateTime(b.publishedDate, b.publishedTime).localeCompare(toIsoDateTime(a.publishedDate, a.publishedTime));
+            case 'published-asc':
+              return toIsoDateTime(a.publishedDate, a.publishedTime).localeCompare(toIsoDateTime(b.publishedDate, b.publishedTime));
+            case 'written-desc':
+            default:
+              return toIsoDateTime(b.createdDate, b.createdTime).localeCompare(toIsoDateTime(a.createdDate, a.createdTime));
+          }
+        });
+
+        return filtered;
+      }
+
+      function renderJournal() {
+        state.filteredEntries = computeFilteredEntries();
+        const grid = document.getElementById('journalGrid');
+        const meta = document.getElementById('journalResultsMeta');
+        const count = state.filteredEntries.length;
+
+        meta.textContent = count === allEntries.length
+          ? `Showing all ${count} archived entries`
+          : `Showing ${count} of ${allEntries.length} entries`;
+
+        if (!count) {
+          grid.innerHTML = `
+            <div class="empty-state glass-panel">
+              <p>No journal entries match your current filter or search.</p>
+              <button type="button" class="btn btn-secondary" id="resetJournalFiltersBtn">Clear filters</button>
+            </div>
+          `;
+          document.getElementById('resetJournalFiltersBtn').addEventListener('click', () => {
+            state.journalCategory = 'All';
+            state.journalSearch = '';
+            document.getElementById('journalSearch').value = '';
+            renderJournalFilters();
+            renderJournal();
+          });
+          return;
+        }
+
+        const allowFeaturedSpan =
+          state.journalCategory === 'All' &&
+          !state.journalSearch.trim() &&
+          state.filteredEntries.length > 2;
+
+        grid.innerHTML = state.filteredEntries.map((entry, idx) => {
+          const isFeatured = allowFeaturedSpan && entry.featured && idx === 0;
+          const imgHtml = entry.image
+            ? `<div class="journal-thumb-wrap">
+                <img
+                  class="journal-thumb"
+                  src="${escapeHtml(resolveImageSrc(entry.image.src))}"
+                  alt="${escapeHtml(entry.image.alt || entry.title)}"
+                  loading="lazy"
+                  decoding="async">
+              </div>`
+            : '';
+
+          const verseHtml = entry.verse
+            ? `<blockquote class="journal-verse-preview">“${escapeHtml(entry.verse.text)}”</blockquote>`
+            : '';
+
+          const excerptText = (entry.content && entry.content[0]) || '';
+          const gapLabel = formatDateGap(entry.createdDate, entry.publishedDate);
+
+          return `
+            <article class="journal-card glass-panel ${isFeatured ? 'journal-card--featured' : ''}" data-card-entry="${idx}" tabindex="0" role="button" aria-label="Baca tulisan lengkap: ${escapeHtml(entry.title)}">
+              ${imgHtml}
+              <div class="journal-card-body">
+                <div class="journal-card-top">
+                  <span class="category-chip">${escapeHtml(entry.category || 'Note')}</span>
+                  <span class="gap-chip">${escapeHtml(gapLabel)}</span>
+                </div>
+
+                <h3 class="journal-card-title">
+                  <button type="button" class="entry-trigger" data-open-entry="${idx}">
+                    ${escapeHtml(entry.title)}
+                  </button>
+                </h3>
+
+                ${verseHtml}
+                <p class="journal-excerpt">${escapeHtml(excerptText)}</p>
+
+                <div class="dual-date-box">
+                  <div class="date-row">
+                    <span class="date-label">Written</span>
+                    <time class="date-value" datetime="${escapeHtml(toIsoDateTime(entry.createdDate, entry.createdTime))}">
+                      ${escapeHtml(formatDateTime(entry.createdDate, entry.createdTime))}
+                    </time>
+                  </div>
+                  <div class="date-row">
+                    <span class="date-label">Published</span>
+                    <time class="date-value" datetime="${escapeHtml(entry.publishedDate ? toIsoDateTime(entry.publishedDate, entry.publishedTime) : '')}">
+                      ${escapeHtml(entry.publishedDate ? formatDateTime(entry.publishedDate, entry.publishedTime) : 'Not yet published')}
+                    </time>
+                  </div>
+                </div>
+
+                <span class="card-read-hint" aria-hidden="true">
+                  Baca tulisan lengkap
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14m-6-6 6 6-6 6"></path>
+                  </svg>
+                </span>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.journal-thumb').forEach((img) => {
+          img.onerror = function () {
+            this.onerror = null;
+            this.src = resolveImageSrc('art:pages');
+          };
+        });
+
+        grid.querySelectorAll('[data-open-entry]').forEach((btn) => {
+          btn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            openJournalModal(Number(btn.dataset.openEntry), btn);
+          });
+        });
+
+        grid.querySelectorAll('[data-card-entry]').forEach((card) => {
+          const openCard = () => {
+            const trigger = card.querySelector('[data-open-entry]');
+            openJournalModal(Number(card.dataset.cardEntry), trigger || card);
+          };
+          card.addEventListener('click', (event) => {
+            if (event.target.closest('a, button, input, select, textarea')) return;
+            openCard();
+          });
+          card.addEventListener('keydown', (event) => {
+            if (event.target !== card) return;
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              openCard();
+            }
+          });
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         GALLERY FILTERS & RENDER
+         ------------------------------------------------------------------- */
+      function renderGalleryFilters() {
+        const albums = ['All', ...new Set(allPhotos.map((ph) => ph.album).filter(Boolean))];
+        const bar = document.getElementById('galleryFilters');
+        bar.innerHTML = albums.map((album) => `
+          <button
+            type="button"
+            role="tab"
+            class="filter-pill ${state.galleryAlbum === album ? 'is-active' : ''}"
+            aria-selected="${state.galleryAlbum === album}"
+            data-album="${escapeHtml(album)}">
+            ${escapeHtml(album)}
+          </button>
+        `).join('');
+
+        bar.querySelectorAll('[data-album]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.galleryAlbum = btn.dataset.album;
+            renderGalleryFilters();
+            renderGallery();
+          });
+        });
+      }
+
+      function renderGallery() {
+        state.filteredPhotos = allPhotos
+          .filter((ph) => state.galleryAlbum === 'All' || ph.album === state.galleryAlbum)
+          .sort((a, b) =>
+            toIsoDateTime(b.createdDate, b.createdTime).localeCompare(toIsoDateTime(a.createdDate, a.createdTime))
+          );
+
+        const grid = document.getElementById('galleryGrid');
+        grid.innerHTML = state.filteredPhotos.map((photo, idx) => `
+          <figure class="photo-card glass-panel">
+            <div class="photo-frame">
+              <img
+                class="photo-thumb"
+                src="${escapeHtml(resolveImageSrc(photo.src))}"
+                alt="${escapeHtml(photo.alt || photo.title)}"
+                loading="lazy"
+                decoding="async">
+            </div>
+            <figcaption class="photo-meta">
+              <button type="button" class="photo-title-btn" data-open-photo="${idx}">
+                ${escapeHtml(photo.title)}
+              </button>
+              <time class="photo-date" datetime="${escapeHtml(photo.createdDate)}">
+                ${escapeHtml(formatDate(photo.createdDate))}
+              </time>
+            </figcaption>
+          </figure>
+        `).join('');
+
+        grid.querySelectorAll('.photo-thumb').forEach((img) => {
+          img.onerror = function () {
+            this.onerror = null;
+            this.src = resolveImageSrc('art:dusk');
+          };
+        });
+
+        grid.querySelectorAll('[data-open-photo]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openPhotoModal(Number(btn.dataset.openPhoto), btn);
+          });
+        });
+      }
+
+      /* ===================================================================
+         7. MODALS: JOURNAL READER & PHOTO LIGHTBOX
+         =================================================================== */
+      const journalModal = document.getElementById('journalModal');
+      const photoModal = document.getElementById('photoModal');
+
+      function lockBody(locked) {
+        document.body.style.overflow = locked ? 'hidden' : '';
+      }
+
+      function openJournalModal(index, triggerEl) {
+        if (index < 0 || index >= state.filteredEntries.length) return;
+        if (triggerEl) state.lastFocusedEl = triggerEl;
+        state.activeEntryIndex = index;
+
+        const entry = state.filteredEntries[index];
+        document.getElementById('journalModalCategory').textContent = entry.category || 'Note';
+        document.getElementById('journalModalCounter').textContent =
+          `${index + 1} / ${state.filteredEntries.length}`;
+        document.getElementById('prevEntryBtn').disabled = index === 0;
+        document.getElementById('nextEntryBtn').disabled = index === state.filteredEntries.length - 1;
+
+        const imageHtml = entry.image
+          ? `<figure class="reader-figure">
+              <img src="${escapeHtml(resolveImageSrc(entry.image.src))}" alt="${escapeHtml(entry.image.alt || entry.title)}" decoding="async">
+              ${entry.image.caption ? `<figcaption class="reader-caption">${escapeHtml(entry.image.caption)}</figcaption>` : ''}
+            </figure>`
+          : '';
+
+        const verseHtml = entry.verse
+          ? `<blockquote class="reader-verse">
+              “${escapeHtml(entry.verse.text)}”
+              <cite>${escapeHtml(entry.verse.reference)}</cite>
+            </blockquote>`
+          : '';
+
+        document.getElementById('journalModalBody').innerHTML = `
+          <h2 class="reader-title" id="journalModalTitle">${escapeHtml(entry.title)}</h2>
+          <div class="reader-dates">
+            <div class="reader-date-item">
+              <span class="reader-date-label">Original Written / Event</span>
+              <time class="reader-date-val" datetime="${escapeHtml(toIsoDateTime(entry.createdDate, entry.createdTime))}">
+                ${escapeHtml(formatDateTime(entry.createdDate, entry.createdTime, 'long'))}
+              </time>
+            </div>
+            <div class="reader-date-item">
+              <span class="reader-date-label">Published to Archive</span>
+              <time class="reader-date-val" datetime="${escapeHtml(entry.publishedDate ? toIsoDateTime(entry.publishedDate, entry.publishedTime) : '')}">
+                ${escapeHtml(formatDateTime(entry.publishedDate, entry.publishedTime, 'long'))}
+              </time>
+            </div>
+            <div class="reader-date-item">
+              <span class="reader-date-label">${entry.location ? 'Location' : 'Timeline Gap'}</span>
+              <span class="reader-date-val">${escapeHtml(entry.location || formatDateGap(entry.createdDate, entry.publishedDate))}</span>
+            </div>
+          </div>
+          ${imageHtml}
+          ${verseHtml}
+          <div class="reader-prose">
+            ${(entry.content || []).map((para) => `<p>${escapeHtml(para)}</p>`).join('')}
+          </div>
+        `;
+
+        document.getElementById('journalModalBody').scrollTop = 0;
+
+        journalModal.hidden = false;
+        requestAnimationFrame(() => journalModal.classList.add('is-open'));
+        lockBody(true);
+
+        if (window.history && history.replaceState) {
+          history.replaceState(null, '', `#journal=${encodeURIComponent(entry.id)}`);
+        }
+        document.getElementById('closeJournalModal').focus();
+      }
+
+      function closeJournalModal() {
+        if (journalModal.hidden) return;
+        journalModal.classList.remove('is-open');
+        lockBody(false);
+        setTimeout(() => {
+          journalModal.hidden = true;
+        }, 200);
+        if (window.history && history.replaceState && location.hash.startsWith('#journal=')) {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+        if (state.lastFocusedEl) {
+          state.lastFocusedEl.focus();
+          state.lastFocusedEl = null;
+        }
+      }
+
+      function openPhotoModal(index, triggerEl) {
+        if (index < 0 || index >= state.filteredPhotos.length) return;
+        if (triggerEl) state.lastFocusedEl = triggerEl;
+        state.activePhotoIndex = index;
+
+        const photo = state.filteredPhotos[index];
+        document.getElementById('photoModalAlbum').textContent = photo.album || 'Gallery';
+        document.getElementById('photoModalCounter').textContent =
+          `${index + 1} / ${state.filteredPhotos.length}`;
+        document.getElementById('prevPhotoBtn').disabled = index === 0;
+        document.getElementById('nextPhotoBtn').disabled = index === state.filteredPhotos.length - 1;
+
+        document.getElementById('photoModalBody').innerHTML = `
+          <div class="lightbox-stage">
+            <img src="${escapeHtml(resolveImageSrc(photo.src))}" alt="${escapeHtml(photo.alt || photo.title)}" decoding="async">
+          </div>
+          <div class="lightbox-details">
+            <h2 class="lightbox-title" id="photoModalTitle">${escapeHtml(photo.title)}</h2>
+            <p class="lightbox-caption">${escapeHtml(photo.caption || '')}</p>
+            <div class="lightbox-meta-row">
+              <div>
+                <strong>Captured</strong>
+                <time datetime="${escapeHtml(toIsoDateTime(photo.createdDate, photo.createdTime))}">
+                  ${escapeHtml(formatDateTime(photo.createdDate, photo.createdTime, 'long'))}
+                </time>
+              </div>
+              <div>
+                <strong>Published</strong>
+                <time datetime="${escapeHtml(toIsoDateTime(photo.publishedDate, photo.publishedTime))}">
+                  ${escapeHtml(formatDateTime(photo.publishedDate, photo.publishedTime, 'long'))}
+                </time>
+              </div>
+              <div>
+                <strong>Place / Note</strong>
+                <span>${escapeHtml(photo.location || photo.camera || 'Archived photograph')}</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('photoModalBody').scrollTop = 0;
+
+        photoModal.hidden = false;
+        requestAnimationFrame(() => photoModal.classList.add('is-open'));
+        lockBody(true);
+        document.getElementById('closePhotoModal').focus();
+      }
+
+      function closePhotoModal() {
+        if (photoModal.hidden) return;
+        photoModal.classList.remove('is-open');
+        lockBody(false);
+        setTimeout(() => {
+          photoModal.hidden = true;
+        }, 200);
+        if (state.lastFocusedEl) {
+          state.lastFocusedEl.focus();
+          state.lastFocusedEl = null;
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         EVENT WIRING, KEYBOARD & MOBILE TOUCH SWIPE
+         ------------------------------------------------------------------- */
+      function wireEvents() {
+        document.getElementById('journalSearch').addEventListener('input', (e) => {
+          state.journalSearch = e.target.value;
+          renderJournal();
+        });
+
+        document.getElementById('journalSort').addEventListener('change', (e) => {
+          state.journalSort = e.target.value;
+          renderJournal();
+        });
+
+        document.getElementById('closeJournalModal').addEventListener('click', closeJournalModal);
+        journalModal.addEventListener('click', (e) => {
+          if (e.target === journalModal) closeJournalModal();
+        });
+
+        document.getElementById('prevEntryBtn').addEventListener('click', () => {
+          if (state.activeEntryIndex > 0) openJournalModal(state.activeEntryIndex - 1);
+        });
+        document.getElementById('nextEntryBtn').addEventListener('click', () => {
+          if (state.activeEntryIndex < state.filteredEntries.length - 1) {
+            openJournalModal(state.activeEntryIndex + 1);
+          }
+        });
+
+        document.getElementById('copyEntryLinkBtn').addEventListener('click', async () => {
+          const entry = state.filteredEntries[state.activeEntryIndex];
+          if (!entry) return;
+          const shareUrl = `${location.origin}${location.pathname}#journal=${encodeURIComponent(entry.id)}`;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(shareUrl);
+              showToast('Direct entry link copied');
+            } else {
+              showToast('Share URL updated in address bar');
+            }
+          } catch (e) {
+            showToast('Share URL updated in address bar');
+          }
+        });
+
+        document.getElementById('closePhotoModal').addEventListener('click', closePhotoModal);
+        photoModal.addEventListener('click', (e) => {
+          if (e.target === photoModal) closePhotoModal();
+        });
+
+        document.getElementById('prevPhotoBtn').addEventListener('click', () => {
+          if (state.activePhotoIndex > 0) openPhotoModal(state.activePhotoIndex - 1);
+        });
+        document.getElementById('nextPhotoBtn').addEventListener('click', () => {
+          if (state.activePhotoIndex < state.filteredPhotos.length - 1) {
+            openPhotoModal(state.activePhotoIndex + 1);
+          }
+        });
+
+        // Swipe left/right support in lightbox for mobile screens
+        let touchStartX = 0;
+        let touchStartY = 0;
+        photoModal.addEventListener('touchstart', (e) => {
+          touchStartX = e.changedTouches[0].clientX;
+          touchStartY = e.changedTouches[0].clientY;
+        }, { passive: true });
+        photoModal.addEventListener('touchend', (e) => {
+          if (photoModal.hidden) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0 && state.activePhotoIndex < state.filteredPhotos.length - 1) {
+              openPhotoModal(state.activePhotoIndex + 1);
+            } else if (dx > 0 && state.activePhotoIndex > 0) {
+              openPhotoModal(state.activePhotoIndex - 1);
+            }
+          }
+        }, { passive: true });
+
+        // Global keyboard navigation
+        document.addEventListener('keydown', (e) => {
+          if (!journalModal.hidden) {
+            if (e.key === 'Escape') closeJournalModal();
+            else if (e.key === 'ArrowLeft' && state.activeEntryIndex > 0) {
+              openJournalModal(state.activeEntryIndex - 1);
+            } else if (e.key === 'ArrowRight' && state.activeEntryIndex < state.filteredEntries.length - 1) {
+              openJournalModal(state.activeEntryIndex + 1);
+            }
+          } else if (!photoModal.hidden) {
+            if (e.key === 'Escape') closePhotoModal();
+            else if (e.key === 'ArrowLeft' && state.activePhotoIndex > 0) {
+              openPhotoModal(state.activePhotoIndex - 1);
+            } else if (e.key === 'ArrowRight' && state.activePhotoIndex < state.filteredPhotos.length - 1) {
+              openPhotoModal(state.activePhotoIndex + 1);
+            }
+          }
+        });
+
+        // Backup export for long-term preservation
+        document.getElementById('exportBackupBtn').addEventListener('click', () => {
+          ArchiveService.exportJSON(data);
+          showToast('Archive backup exported as JSON');
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         ACTIVE NAVIGATION SPY (INTERSECTION OBSERVER)
+         ------------------------------------------------------------------- */
+      function initScrollSpy() {
+        const sections = ['home', 'about', 'journal', 'gallery']
+          .map((id) => document.getElementById(id))
+          .filter(Boolean);
+        const navLinks = document.querySelectorAll('[data-nav-link]');
+
+        const setActive = (id) => {
+          navLinks.forEach((link) => {
+            const match = link.dataset.navLink === id;
+            link.classList.toggle('is-active', match);
+            if (match) {
+              link.setAttribute('aria-current', 'location');
+            } else {
+              link.removeAttribute('aria-current');
+            }
+          });
+        };
+
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              const visible = entries
+                .filter((en) => en.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+              if (visible.length) {
+                setActive(visible[0].target.id);
+              }
+            },
+            { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
+          );
+          sections.forEach((sec) => observer.observe(sec));
+        }
+      }
+
+      /* Deep link support: index.html#journal=<id> */
+      function checkDeepLink() {
+        const hash = location.hash || '';
+        if (!hash.startsWith('#journal=')) return;
+        const targetId = decodeURIComponent(hash.slice('#journal='.length));
+        const idx = state.filteredEntries.findIndex((entry) => entry.id === targetId);
+        if (idx !== -1) {
+          openJournalModal(idx);
+        }
+      }
+
+      /* BOOTSTRAP */
+      ThemeController.init();
+      renderProfileAndStats();
+      renderAbout();
+      renderJournalFilters();
+      renderJournal();
+      renderGalleryFilters();
+      renderGallery();
+      wireEvents();
+      initScrollSpy();
+      checkDeepLink();
+    })();
+  </script>
 </body>
 </html>
